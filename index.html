@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudo Guiado - Coeficiente de Variação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== Padrões visuais ===== */
+  :root { --red: #E30613; --dark: #1A1A1A; --ink: #262626; --gray: #7F7F7F; --light: #F2F2F2; --line: #E3E3E3;
+          --t-titulo: 36px; --t-sub: 22px; --t-texto: 18px; --t-apoio: 15px; --raio: 14px; --alt: 56px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Montserrat', Arial, sans-serif; color: var(--ink); font-size: var(--t-texto); line-height: 1.65;
+         background: #fff radial-gradient(#E6E6E6 1.3px, transparent 1.3px); background-size: 26px 26px; }
+  b, strong { font-weight: 700; }
+  .vermelho { color: var(--red); }
+
+  /* topo */
+  header.topo { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.97); border-bottom: 1px solid var(--line); }
+  .topo-in { max-width: 980px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 20px; }
+  .topo-in img { height: 40px; }
+  .topo-tit { flex: 1; line-height: 1.3; }
+  .topo-tit strong { display: block; font-size: var(--t-apoio); font-weight: 800; color: var(--red); text-transform: uppercase; letter-spacing: .06em; }
+  .topo-tit span { display: block; font-size: var(--t-texto); font-weight: 800; text-transform: uppercase; }
+  .placar-topo { display: flex; gap: 10px; }
+  .chip { height: 40px; min-width: 150px; padding: 0 16px; border-radius: 20px; display: grid; place-items: center; font-size: var(--t-apoio); font-weight: 800; background: var(--light); }
+  .chip.r { background: var(--red); color: #fff; }
+  .barra { height: 8px; background: var(--light); }
+  .barra i { display: block; height: 100%; width: 0; background: var(--red); transition: width .6s ease; }
+
+  /* cartões de missão */
+  main { max-width: 980px; margin: 0 auto; padding: 36px 24px 120px; }
+  .fase { scroll-margin-top: 100px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 40px 44px; margin-bottom: 34px;
+          box-shadow: 0 6px 24px rgba(0,0,0,.05); animation: entra .6s ease; }
+  .fase[hidden] { display: none; }
+  @keyframes entra { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+  .kicker { display: flex; align-items: center; gap: 10px; font-size: var(--t-apoio); font-weight: 800; color: var(--red); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+  .kicker::before { content: ""; width: 11px; height: 11px; background: var(--red); }
+  h1, h2 { font-size: var(--t-titulo); font-weight: 800; line-height: 1.2; margin-bottom: 20px; }
+  h3 { font-size: var(--t-sub); font-weight: 800; line-height: 1.3; margin: 30px 0 12px; }
+  p { margin-bottom: 14px; }
+  .apoio { font-size: var(--t-apoio); color: var(--gray); }
+
+  /* cards */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 22px 0; }
+  .card { background: var(--light); border-radius: var(--raio); border-top: 6px solid var(--dark); padding: 18px 20px; }
+  .card.r { border-top-color: var(--red); }
+  .card strong { display: block; font-size: var(--t-texto); font-weight: 800; margin-bottom: 4px; }
+  .card strong.simb { font-size: var(--t-texto); color: var(--red); }
+  .card span { display: block; font-size: var(--t-apoio); line-height: 1.5; color: var(--ink); }
+
+  /* linha do tempo */
+  .trilha { display: flex; flex-direction: column; gap: 8px; margin: 16px 0 24px; max-width: 560px; }
+  .trilha div { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 8px; border-radius: 22px; background: var(--light); font-size: var(--t-apoio); font-weight: 700; }
+  .trilha div b { flex: none; width: 92px; height: 30px; border-radius: 15px; display: grid; place-items: center; background: var(--dark); color: #fff; font-weight: 800; }
+  .trilha div.hoje { background: var(--red); color: #fff; }
+  .trilha div.hoje b { background: #fff; color: var(--red); }
+
+  /* passos de como funciona */
+  .passos-c { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 20px 0; }
+  .passo { background: var(--light); border-radius: var(--raio); padding: 18px; }
+  .passo i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--red); color: #fff; font-style: normal; font-weight: 800; margin-bottom: 10px; }
+  .passo span { font-size: var(--t-apoio); line-height: 1.5; display: block; }
+
+  /* hipóteses e amostras */
+  .cards.dois { grid-template-columns: repeat(2, 1fr); }
+  .amostras { display: grid; grid-template-columns: repeat(20, 1fr); gap: 8px; max-width: 560px; margin: 18px auto 8px; }
+  .amostras i { aspect-ratio: 1; border-radius: 50%; background: #D9D9D9; }
+  .amostras i.r { background: var(--red); }
+
+  /* fórmula */
+  .formula { background: var(--dark); color: #fff; border-left: 8px solid var(--red); border-radius: var(--raio); padding: 22px 28px; margin: 22px 0;
+             font-size: 28px; font-weight: 800; text-align: center; }
+
+  /* tabelas */
+  table.ct { border-collapse: separate; border-spacing: 8px; margin: 18px auto; }
+  table.ct th { font-size: var(--t-apoio); font-weight: 800; text-transform: uppercase; color: var(--gray); padding: 4px 10px; text-align: center; }
+  table.ct th.row { text-align: left; color: var(--ink); text-transform: none; font-size: var(--t-texto); }
+  table.ct td { width: 150px; height: var(--alt); text-align: center; border-radius: var(--raio); font-weight: 800; font-size: var(--t-sub); background: var(--light); }
+  table.ct td.cel { background: var(--dark); color: #fff; cursor: pointer; transition: transform .2s; }
+  table.ct td.cel:hover { transform: scale(1.05); }
+  table.ct td.cel.aberta { background: #fff; color: var(--ink); border: 3px solid var(--dark); cursor: default; animation: pop .4s ease; }
+  table.ct td.tot { background: #fff; border: 2px dashed #C9C9C9; color: var(--gray); }
+  table.ct td.esp { background: #fff; color: var(--red); border: 3px solid var(--red); }
+  @keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  table.sug { width: 100%; border-collapse: collapse; margin: 16px 0 22px; font-size: var(--t-apoio); }
+  table.sug th { background: var(--dark); color: #fff; text-align: left; padding: 0 16px; height: 48px; }
+  table.sug td { padding: 0 16px; height: 48px; border-bottom: 1px solid var(--line); }
+  table.sug td:first-child { font-weight: 700; }
+
+  /* perguntas */
+  .pergunta { margin-top: 30px; background: #FAFAFA; border: 2px solid var(--line); border-radius: 18px; padding: 26px 28px; }
+  .pergunta .q { display: flex; gap: 14px; align-items: flex-start; font-weight: 800; font-size: var(--t-texto); margin-bottom: 18px; }
+  .pergunta .q::before { content: "?"; flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: #fff; }
+  .pergunta .valor { display: block; font-size: var(--t-apoio); color: var(--gray); font-weight: 700; margin-bottom: 10px; }
+  .opcoes { display: grid; gap: 10px; }
+  .opcoes button { min-height: var(--alt); text-align: left; font: inherit; font-size: var(--t-texto); font-weight: 600; padding: 12px 18px; border-radius: var(--raio);
+                   border: 2px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; transition: border-color .2s; }
+  .opcoes button:hover { border-color: var(--dark); }
+  .opcoes button.certa { background: var(--dark); color: #fff; border-color: var(--dark); }
+  .opcoes button.errada { background: #fff; border-color: var(--red); color: var(--red); animation: treme .4s; }
+  @keyframes treme { 0%,100% { transform: none; } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .linha-resp { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  input[type=text] { font: inherit; font-size: var(--t-texto); font-weight: 700; height: var(--alt); padding: 0 18px; border-radius: var(--raio); border: 2px solid var(--line); width: 280px; }
+  input.nome { width: 420px; max-width: 100%; }
+  .btn { width: 280px; height: var(--alt); font: inherit; font-size: var(--t-texto); font-weight: 800; border-radius: var(--raio); border: none; background: var(--red); color: #fff; cursor: pointer; transition: transform .15s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn.escuro { background: var(--dark); }
+  .retorno { margin-top: 16px; font-size: var(--t-apoio); line-height: 1.6; border-radius: var(--raio); padding: 14px 18px; display: none; }
+  .retorno.ok { display: block; background: var(--light); border-left: 6px solid var(--dark); }
+  .retorno.nao { display: block; background: #fff; border: 2px solid var(--red); border-left-width: 6px; }
+  .proxima { margin-top: 22px; display: none; }
+  .proxima.mostra { display: block; animation: entra .4s; }
+
+  /* simulador */
+  .sim { background: var(--light); border-radius: 18px; padding: 24px 28px; margin: 22px 0; }
+  .sim label { display: block; font-weight: 700; font-size: var(--t-apoio); margin: 10px 0 4px; }
+  .sim input[type=range] { width: 100%; accent-color: var(--red); }
+  .barras { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 18px 0 6px; }
+  .barra-g { text-align: center; }
+  .barra-g .trilho { height: 170px; background: #fff; border-radius: var(--raio); position: relative; overflow: hidden; border: 2px solid var(--line); }
+  .barra-g .enche { position: absolute; left: 0; right: 0; bottom: 0; background: var(--dark); transition: height .25s; }
+  .barra-g.r .enche { background: var(--red); }
+  .barra-g .pct { font-size: var(--t-sub); font-weight: 800; margin-top: 6px; }
+  .barra-g .nm { font-size: var(--t-apoio); font-weight: 700; color: var(--gray); }
+  .placar { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 16px 0; }
+  .pill { height: 44px; min-width: 180px; padding: 0 20px; border-radius: 22px; display: grid; place-items: center; font-weight: 800; font-size: var(--t-texto); background: var(--dark); color: #fff; }
+  .pill.r { background: var(--red); }
+  .pill.c { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+
+  /* contribuições */
+  .contrib .lin { display: grid; grid-template-columns: 300px 1fr 64px; align-items: center; gap: 14px; margin: 10px 0; font-size: var(--t-apoio); font-weight: 600; }
+  .contrib .tr { height: 20px; background: var(--light); border-radius: 10px; overflow: hidden; }
+  .contrib .tr i { display: block; height: 100%; width: 0; background: var(--red); border-radius: 10px; transition: width 1.2s ease; }
+  .contrib .lin b { text-align: right; font-weight: 800; }
+
+  /* código */
+  .codebox { position: relative; margin: 12px 0 22px; }
+  pre.code { background: #F7F7F7; border: 1px solid var(--line); border-left: 6px solid var(--red); border-radius: 0 var(--raio) var(--raio) 0; padding: 18px 110px 18px 20px;
+             font-family: Consolas, 'Courier New', monospace; font-size: var(--t-apoio); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  pre.code .c { color: #7a7a7a; font-style: italic; }
+  pre.code .k { color: #C00000; font-weight: 700; }
+  pre.code .s { color: #8a5a00; }
+  .copiar { position: absolute; top: 12px; right: 12px; width: 90px; height: 36px; font: inherit; font-size: var(--t-apoio); font-weight: 800; border-radius: 18px; border: none; background: var(--dark); color: #fff; cursor: pointer; }
+  ol.lista { margin: 8px 0 18px 26px; }
+  ol.lista li { margin: 6px 0; }
+  .check { display: flex; gap: 14px; align-items: center; min-height: var(--alt); padding: 0 18px; border-radius: var(--raio); background: var(--light); font-weight: 700; margin-top: 20px; cursor: pointer; }
+  .check input { width: 24px; height: 24px; accent-color: var(--red); flex: none; }
+
+  /* final e efeitos */
+  .final { text-align: center; }
+  .codigo { font-family: Consolas, monospace; font-size: var(--t-titulo); font-weight: 800; letter-spacing: .08em; background: var(--dark); color: #fff; border-radius: var(--raio); padding: 16px 28px; margin: 16px auto; display: inline-block; }
+  .nota { font-size: 64px; font-weight: 800; color: var(--red); line-height: 1; margin: 6px 0; }
+  .toast { position: fixed; right: 30px; top: 90px; z-index: 40; height: 48px; min-width: 150px; padding: 0 22px; border-radius: 24px; display: grid; place-items: center;
+           font-weight: 800; color: #fff; background: var(--red); animation: sobe 1.6s ease forwards; pointer-events: none; }
+  @keyframes sobe { 0% { opacity: 0; transform: translateY(20px); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-30px); } }
+  .confete { position: fixed; top: -20px; width: 12px; height: 12px; z-index: 50; pointer-events: none; animation: cai linear forwards; }
+  @keyframes cai { to { transform: translateY(110vh) rotate(720deg); } }
+  @media (max-width: 760px) { .fase { padding: 26px 20px; } .cards, .passos-c { grid-template-columns: 1fr; } table.ct td { width: 92px; } .contrib .lin { grid-template-columns: 1fr; } .chip { min-width: 0; } .topo-in img { display: none; } }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA0oAAADYCAYAAADVnBM4AAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmNiMjA1MmIwLWNlMmUtNDJjNS05MmNhLWI2NTgyMjNlN2FkZAAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNowOGeBzTULxjIyIJ0bNGTjAAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6YWYzOWVhYWUtNGY5MS00M2Y4LThmNTMtMmI4ZjgzNjIwZjFmbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaAxHpmV05NU3vuW7sb+dioEAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYICSfc8NMdzxEEnFuP4Cz1YaX8/OUgFEL9VDq/FigVq4MpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2hrqwoPAwHpkwmrpgepaPiTAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggGuon+ppV8XBVFTBQ2VsO0XePiNRgc0AETm3v5iSp5MVkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTpjYjIwNTJiMC1jZTJlLTQyYzUtOTJjYS1iNjU4MjIzZTdhZGQvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo4OTRjMTQ4YS00MDZjLTRlM2ItOTI3My01NTQ3YjQzOThjMTJyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggJJ9zw0x3PEQScW4/gLPVhpfz85SAUQv1UOr8WKBWrgyiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYINtWnxJVxiLR86kDIZimGhqcqZ/cNEeSERsy6450OMP1omN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYICDr/GCdHrNf6RRqMl8VuKggfngq8mBt5F0kywfE7T8PdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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" alt="UniSENAI SP">
+    <div class="topo-tit"><strong>Estatística Aplicada</strong><span>Coeficiente de Variação</span></div>
+    <div class="placar-topo"><div class="chip" id="contador">Início</div><div class="chip r" id="pontos">0 pontos</div></div>
+  </div>
+  <div class="barra"><i id="barra"></i></div>
+</header>
+
+<main>
+
+<!-- ============ INÍCIO ============ -->
+<section class="fase" data-fase="0">
+  <span class="kicker">Estudo Guiado</span>
+  <h1>Coeficiente de Variação</h1>
+
+  <h3>Contextualização</h3>
+  <p>Desde o início da unidade curricular de estatística aplicada, trabalhamos com uma base de dados de Atendimento Médico, que contém 10.000 registros em Excel de atendimentos de uma clínica médica com três unidades (Centro, Bairro Norte e Bairro Sul). Dela, retiramos uma amostra estratificada de 10% de cada unidade de atendimento da clínica médica, com 1.001 pacientes.</p>
+  <p>Com essa amostra, você já percorreu este caminho:</p>
+  <div class="trilha">
+    <div><b>Aula 01</b>Amostragem</div>
+    <div><b>Aula 02</b>Tabelas e gráficos</div>
+    <div><b>Aula 03</b>Média, mediana e moda</div>
+    <div><b>Aula 04</b>Variabilidade</div>
+    <div><b>Aula 05</b>Intervalo de confiança</div>
+    <div><b>Aula 06</b>Teste T de Student e ANOVA</div>
+    <div><b>Aula 07</b>Correlação e regressão</div>
+    <div><b>Aula 08</b>Teste Qui-Quadrado</div>
+    <div class="hoje"><b>Aula 09</b>Coeficiente de variação</div>
+  </div>
+  <p>Nesta última aula, você vai usar o coeficiente de variação para comparar a variabilidade de grupos de dados diferentes, revisar quando usar cada medida e cada teste estatístico, e deixar o notebook da base de dados do seu cliente pronto para a Entrega 4.</p>
+
+  <h3>Como funcionará o estudo guiado</h3>
+  <div class="passos-c">
+    <div class="passo"><i>1</i><span>O material tem 7 missões, e cada missão só libera depois que a anterior for concluída</span></div>
+    <div class="passo"><i>2</i><span>Leia a explicação com calma e responda à pergunta feita no final de cada missão</span></div>
+    <div class="passo"><i>3</i><span>O acerto na primeira tentativa vale 100 pontos, na segunda vale 50 e depois 20 pontos</span></div>
+    <div class="passo"><i>4</i><span>No final, revise o notebook da base de dados do seu cliente e faça a Entrega 4 até 23/12</span></div>
+  </div>
+  <p>As missões 6 (prática no Google Colab) e 7 (desafio) não têm pergunta e valem 100 pontos cada, e a pontuação máxima é de 700 pontos. Se fechar a página da web, o seu progresso fica salvo neste navegador de internet.</p>
+
+  <h3>Identificação</h3>
+  <p>Digite o seu nome completo para começar.</p>
+  <div class="linha-resp"><input type="text" class="nome" id="nome" placeholder="Seu nome completo"><button class="btn" id="comecar">Começar</button></div>
+</section>
+
+<!-- ============ MISSÃO 1 ============ -->
+<section class="fase" data-fase="1" hidden>
+  <span class="kicker">Missão 1 de 7</span>
+  <h2>Por que o desvio padrão não basta?</h2>
+  <p>Anteriormente, você viu que o desvio padrão mostra o quanto os valores se afastam da média. Na amostra da clínica médica, os pacientes de convênio e os pacientes particulares têm estes tempos de espera:</p>
+  <table class="ct">
+    <tr><th></th><th>Média</th><th>Desvio Padrão</th></tr>
+    <tr><th class="row">Convênio</th><td>30,4 min</td><td>15,7 min</td></tr>
+    <tr><th class="row">Particular</th><td>19,6 min</td><td>10,2 min</td></tr>
+  </table>
+  <p>
+    Olhando só para o desvio padrão, parece que a espera dos pacientes de convênio é mais irregular, porque 15,7 minutos é maior que 10,2 minutos. Mas pense nesta pergunta:
+    <br>
+    <b>Um desvio padrão de 15,7 minutos em uma espera média de 30,4 minutos pesa o mesmo que um desvio padrão de 10,2 minutos em uma espera média de 19,6 minutos?</b>
+  </p>
+  <p>Quando os grupos de dados têm médias diferentes, o desvio padrão sozinho engana. Um grupo de dados com média maior tende a ter um desvio padrão maior, só porque os valores dele são maiores. Para comparar a variabilidade dos pacientes de convênio com a dos pacientes particulares de forma justa, é preciso olhar o desvio padrão em relação à média de cada grupo de dados (convênio e particular).</p>
+  <div class="cards">
+    <div class="card"><strong>Saúde</strong><span>A espera dos pacientes de convênio é mais irregular que a dos pacientes particulares?</span></div>
+    <div class="card"><strong>Indústria</strong><span>O volume envasado varia mais no turno da noite que no turno da manhã?</span></div>
+    <div class="card"><strong>Logística</strong><span>O tempo de entrega varia mais nos caminhões que nas vans?</span></div>
+  </div>
+  <div class="pergunta" data-q="q1" data-certa="1">
+    <div class="q">Por que não dá para comparar a variabilidade dos pacientes de convênio e particulares só pelo desvio padrão?</div>
+    <div class="opcoes">
+      <button>Porque o desvio padrão não pode ser calculado para grupos de dados</button>
+      <button>Porque os pacientes de convênio e os particulares têm médias diferentes, e o grupo de dados com média maior tende a ter um desvio padrão maior</button>
+      <button>Porque o desvio padrão só serve para a pressão sistólica</button>
+      <button>Porque os atendimentos de convênio e os particulares têm a mesma quantidade de pacientes</button>
+    </div>
+    <div class="retorno" data-ok="Isso mesmo! A média do convênio (30,4 minutos) é maior que a do particular (19,6 minutos), e por isso o desvio padrão precisa ser comparado em relação à média de cada grupo de dados (convênio e particular)." data-nao="Ainda não. Observe as médias de espera dos pacientes de convênio (30,4 minutos) e dos pacientes particulares (19,6 minutos)."></div>
+    <div class="proxima"><button class="btn" data-ir="2">Ir para a missão 2</button></div>
+  </div>
+</section>
+
+<!-- ============ MISSÃO 2 ============ -->
+<section class="fase" data-fase="2" hidden>
+  <span class="kicker">Missão 2 de 7</span>
+  <h2>Calcular o coeficiente de variação</h2>
+  <p>O coeficiente de variação (CV) mostra o desvio padrão como uma porcentagem da média. Em vez de perguntar "quantos minutos os tempos de espera se afastam da média?", ele pergunta "quantos por cento da média os tempos de espera se afastam?".</p>
+  <div class="formula">CV = (desvio padrão ÷ média) × 100</div>
+  <div class="cards">
+    <div class="card r"><strong class="simb">CV</strong><span>Coeficiente de variação, em porcentagem</span></div>
+    <div class="card"><strong>Desvio padrão</strong><span>Quanto os valores se afastam da média, na unidade dos dados</span></div>
+    <div class="card"><strong>Média</strong><span>Valor médio do grupo de dados, na mesma unidade do desvio padrão</span></div>
+  </div>
+  <p>Para os pacientes de convênio, o coeficiente de variação do tempo de espera é 15,7 ÷ 30,4 × 100 = 51,7%. Isso quer dizer que, em geral, os tempos de espera dos pacientes de convênio se afastam cerca de 51,7% da média de 30,4 minutos.</p>
+  <p>Como o coeficiente de variação é uma porcentagem, ele não tem unidade de medida. Por isso, também dá para comparar colunas com unidades diferentes, como o tempo de espera (em minutos) e a pressão sistólica (em mmHg).</p>
+
+  <h3>Experimente</h3>
+  <p>Arraste os controles e veja o que acontece com o coeficiente de variação quando a média e o desvio padrão de um grupo de dados mudam. Observe que, se a média e o desvio padrão crescem na mesma proporção, o coeficiente de variação não muda.</p>
+  <div class="sim">
+    <label>Média do tempo de espera (minutos) · <span id="lm">30</span></label>
+    <input type="range" id="sm" min="5" max="60" value="30">
+    <label>Desvio padrão do tempo de espera (minutos) · <span id="ld">15</span></label>
+    <input type="range" id="sd" min="1" max="30" value="15">
+    <div class="placar"><span class="pill c" id="scv">CV = 50,0%</span><span class="pill r" id="sclas">Muito alto</span></div>
+  </div>
+
+  <div class="pergunta" data-q="q2" data-num="52" data-tol="0.3">
+    <div class="q">Qual é o coeficiente de variação do tempo de espera dos pacientes particulares?</div>
+    <p class="apoio">Use a calculadora com o desvio padrão (10,2 minutos) e a média (19,6 minutos) dos pacientes particulares, e responda com uma casa decimal</p>
+    <div class="linha-resp"><input type="text" placeholder="Ex.: 12,3"><button class="btn escuro responder">Responder</button></div>
+    <div class="retorno" data-ok="Correto! O coeficiente de variação é 10,2 ÷ 19,6 × 100 = 52,0%. Com os valores completos, sem arredondamento, o Python encontra 52,1%." data-nao="Ainda não. Divida 10,2 por 19,6 e multiplique o resultado por 100."></div>
+    <div class="proxima"><button class="btn" data-ir="3">Ir para a missão 3</button></div>
+  </div>
+</section>
+
+<!-- ============ MISSÃO 3 ============ -->
+<section class="fase" data-fase="3" hidden>
+  <span class="kicker">Missão 3 de 7</span>
+  <h2>Comparar grupos de dados com o coeficiente de variação</h2>
+  <p>Com o coeficiente de variação calculado para os pacientes de convênio e para os pacientes particulares, a comparação fica justa.</p>
+  <table class="ct">
+    <tr><th></th><th>Média</th><th>Desvio Padrão</th><th>Coeficiente de Variação</th></tr>
+    <tr><th class="row">Convênio</th><td>30,4 min</td><td>15,7 min</td><td class="esp">51,7%</td></tr>
+    <tr><th class="row">Particular</th><td>19,6 min</td><td>10,2 min</td><td class="esp">52,1%</td></tr>
+  </table>
+  <p>O desvio padrão dos pacientes de convênio é maior, mas o coeficiente de variação dos dois tipos de atendimento é praticamente igual. Ou seja, em relação à média de cada grupo de dados (convênio e particular), a espera dos pacientes de convênio e a dos pacientes particulares variam da mesma forma. A espera do convênio é mais longa, mas não é mais irregular.</p>
+  <h3>Quanto é muito?</h3>
+  <p>Pimentel-Gomes (2009) propôs faixas para classificar o coeficiente de variação. Essa régua é só uma referência, e cada tipo de dado tem o seu limite.</p>
+  <table class="sug">
+    <tr><th>Coeficiente de Variação</th><th>Classificação</th><th>O que indica</th></tr>
+    <tr><td>Até 10%</td><td>Baixo</td><td>Valores bem próximos da média</td></tr>
+    <tr><td>De 10% a 20%</td><td>Médio</td><td>Valores razoavelmente próximos da média</td></tr>
+    <tr><td>De 20% a 30%</td><td>Alto</td><td>Valores bem espalhados em torno da média</td></tr>
+    <tr><td>Acima de 30%</td><td>Muito alto</td><td>A média sozinha não descreve bem o grupo de dados</td></tr>
+  </table>
+  <p>Os dois tipos de atendimento têm coeficiente de variação acima de 30%, ou seja, muito alto. Para o cliente, isso significa que a média de espera não basta para prometer um tempo de atendimento ao paciente, porque os tempos de espera mudam muito de um paciente para outro. Já a pressão sistólica tem coeficiente de variação de cerca de 11,5% nos dois tipos de atendimento (médio).</p>
+  <div class="pergunta" data-q="q3" data-certa="2">
+    <div class="q">Com coeficiente de variação de 51,7% no convênio e de 52,1% no particular, qual é a conclusão para o cliente?</div>
+    <div class="opcoes">
+      <button>A espera dos pacientes de convênio é muito mais irregular que a dos pacientes particulares</button>
+      <button>A espera dos pacientes particulares é muito mais irregular que a dos pacientes de convênio</button>
+      <button>Em relação à média, a espera varia da mesma forma nos dois tipos de atendimento, e a variabilidade é muito alta</button>
+      <button>A espera dos dois tipos de atendimento tem variabilidade baixa</button>
+    </div>
+    <div class="retorno" data-ok="Correto! Os coeficientes de variação são praticamente iguais (51,7% e 52,1%), e os dois ficam acima de 30%, na faixa muito alta." data-nao="Ainda não. Compare os dois coeficientes de variação entre si e depois compare com a faixa de Pimentel-Gomes (2009)."></div>
+    <div class="proxima"><button class="btn" data-ir="4">Ir para a missão 4</button></div>
+  </div>
+</section>
+
+<!-- ============ MISSÃO 4 ============ -->
+<section class="fase" data-fase="4" hidden>
+  <span class="kicker">Missão 4 de 7</span>
+  <h2>Revisar as ferramentas estatísticas</h2>
+  <p>Ao longo da unidade curricular de estatística aplicada, você usou várias ferramentas estatísticas. A escolha de cada uma depende da pergunta do cliente e do tipo das colunas (contínuas, com números, ou qualitativas, com categorias).</p>
+  <table class="sug">
+    <tr><th>Pergunta do Cliente</th><th>Tipo das Colunas</th><th>Ferramenta</th></tr>
+    <tr><td>Qual é o valor típico?</td><td>Uma coluna contínua</td><td>Média, mediana e moda</td></tr>
+    <tr><td>Os valores são regulares?</td><td>Uma coluna contínua</td><td>Desvio padrão e coeficiente de variação</td></tr>
+    <tr><td>Onde está a média da população?</td><td>Uma coluna contínua</td><td>Intervalo de confiança</td></tr>
+    <tr><td>Dois grupos de dados são diferentes?</td><td>Contínua e qualitativa (2 grupos de dados)</td><td>Teste T de Student</td></tr>
+    <tr><td>Três ou mais grupos de dados são diferentes?</td><td>Contínua e qualitativa (3 ou mais)</td><td>ANOVA</td></tr>
+    <tr><td>Uma coluna acompanha a outra?</td><td>Duas colunas contínuas</td><td>Correlação e regressão</td></tr>
+    <tr><td>Uma categoria influencia a outra?</td><td>Duas colunas qualitativas</td><td>Teste Qui-Quadrado</td></tr>
+  </table>
+  <p>Na dúvida, comece identificando o tipo das colunas envolvidas na pergunta do cliente. Esse passo já elimina a maior parte das ferramentas que não servem.</p>
+  <div class="pergunta" data-q="q4" data-certa="3">
+    <div class="q">O cliente da transportadora quer saber se o tempo de entrega muda entre a capital, o interior e o litoral, qual ferramenta usar?</div>
+    <div class="opcoes">
+      <button>Teste T de Student</button>
+      <button>Teste Qui-Quadrado</button>
+      <button>Correlação de Pearson</button>
+      <button>ANOVA</button>
+    </div>
+    <div class="retorno" data-ok="Isso mesmo! O tempo de entrega é uma coluna contínua, e a região de destino tem três grupos de dados (capital, interior e litoral), por isso a ferramenta é a ANOVA." data-nao="Ainda não. O tempo de entrega é uma coluna contínua, e a região de destino é uma coluna qualitativa com três grupos de dados (capital, interior e litoral)."></div>
+    <div class="proxima"><button class="btn" data-ir="5">Ir para a missão 5</button></div>
+  </div>
+</section>
+
+<!-- ============ MISSÃO 5 ============ -->
+<section class="fase" data-fase="5" hidden>
+  <span class="kicker">Missão 5 de 7</span>
+  <h2>Revisar os testes estatísticos</h2>
+  <p>Todos os testes estatísticos que você usou seguem a mesma regra de decisão. Se o p-valor for menor que 0,05, a diferença ou a relação é real. Se for maior que 0,05, pode ser acaso.</p>
+  <p>Veja os principais resultados encontrados na amostra da clínica médica ao longo da unidade curricular de estatística aplicada.</p>
+  <table class="sug">
+    <tr><th>Pergunta</th><th>Teste</th><th>p-valor</th><th>Conclusão</th></tr>
+    <tr><td>A espera do convênio difere da do particular?</td><td>Teste T de Student</td><td>&lt; 0,001</td><td>Diferença real</td></tr>
+    <tr><td>A espera difere entre as unidades da clínica médica?</td><td>ANOVA</td><td>&lt; 0,001</td><td>Diferença real</td></tr>
+    <tr><td>A pressão sistólica difere entre as unidades da clínica médica?</td><td>ANOVA</td><td>0,68</td><td>Pode ser acaso</td></tr>
+    <tr><td>A pressão sistólica sobe com a idade?</td><td>Correlação de Pearson</td><td>&lt; 0,001</td><td>Relação real</td></tr>
+    <tr><td>O tipo de atendimento influencia o retorno?</td><td>Teste Qui-Quadrado</td><td>0,040</td><td>Relação real</td></tr>
+    <tr><td>A unidade da clínica médica influencia o retorno agendado?</td><td>Teste Qui-Quadrado</td><td>0,85</td><td>Pode ser acaso</td></tr>
+  </table>
+  <p>Lembre que um p-valor maior que 0,05 não prova que não existe diferença. Como no tribunal visto anteriormente, ele só mostra que faltaram provas para afirmar que a diferença é real.</p>
+  <div class="pergunta" data-q="q5" data-certa="0">
+    <div class="q">Na comparação da pressão sistólica entre as três unidades da clínica médica (Centro, Bairro Norte e Bairro Sul), o p-valor foi de 0,68, qual é a conclusão para o cliente?</div>
+    <div class="opcoes">
+      <button>A diferença de pressão sistólica entre o Centro, o Bairro Norte e o Bairro Sul pode ser acaso</button>
+      <button>A pressão sistólica é diferente no Centro, no Bairro Norte e no Bairro Sul</button>
+      <button>A unidade do Centro tem a maior pressão sistólica de todas</button>
+      <button>Está provado que o Centro, o Bairro Norte e o Bairro Sul têm exatamente a mesma pressão sistólica</button>
+    </div>
+    <div class="retorno" data-ok="Correto! Como 0,68 é maior que 0,05, a diferença de pressão sistólica entre o Centro, o Bairro Norte e o Bairro Sul pode ser acaso. Isso não prova que as três unidades da clínica médica têm a mesma pressão sistólica, só mostra que faltaram provas de uma diferença real." data-nao="Ainda não. Compare o p-valor (0,68) com 0,05 e lembre que um p-valor alto não prova que os grupos de dados (Centro, Bairro Norte e Bairro Sul) são iguais."></div>
+    <div class="proxima"><button class="btn" data-ir="6">Ir para a missão 6</button></div>
+  </div>
+</section>
+
+<!-- ============ MISSÃO 6 ============ -->
+<section class="fase" data-fase="6" hidden>
+  <span class="kicker">Missão 6 de 7</span>
+  <h2>Praticar no Google Colab</h2>
+  <p>Agora, calcule o coeficiente de variação do tempo de espera de cada tipo de atendimento no seu notebook da prática guiada, com a base de dados de Atendimento Médico.</p>
+  <ol class="lista">
+    <li>Acesse o Google Colab em https://colab.research.google.com</li>
+    <li>Abra o notebook analisar-dados-medicos.ipynb criado anteriormente</li>
+    <li>Clique no ícone de pasta e envie de novo a planilha eletrônica Atendimento Médico.xlsx</li>
+    <li>Clique em Ambiente de Execução e depois em Executar Tudo</li>
+    <li>Crie uma célula de texto com o título 18 - Coeficiente de Variação na Comparação de Grupos de Dados</li>
+  </ol>
+  <p>Crie uma célula de código com a média, o desvio padrão e o coeficiente de variação de cada tipo de atendimento.</p>
+  <div class="codebox"><button class="copiar" data-code="# Calcula a média e o desvio padrão do tempo de espera de cada tipo de atendimento.
+resumo = amostra.groupby(&quot;Tipo de Atendimento&quot;)[&quot;Tempo de Espera (min)&quot;].agg(media=&quot;mean&quot;, desvio_padrao=&quot;std&quot;)
+
+# Calcula o coeficiente de variação.
+resumo[&quot;coeficiente_variacao&quot;] = resumo[&quot;desvio_padrao&quot;] / resumo[&quot;media&quot;] * 100
+
+# Apresenta o resumo com uma casa decimal.
+resumo.round(1)">Copiar</button><pre class="code"><span class="c"># Calcula a média e o desvio padrão do tempo de espera de cada tipo de atendimento.</span>
+resumo = amostra.groupby(<span class="s">"Tipo de Atendimento"</span>)[<span class="s">"Tempo de Espera (min)"</span>].agg(media=<span class="s">"mean"</span>, desvio_padrao=<span class="s">"std"</span>)
+
+<span class="c"># Calcula o coeficiente de variação.</span>
+resumo[<span class="s">"coeficiente_variacao"</span>] = resumo[<span class="s">"desvio_padrao"</span>] / resumo[<span class="s">"media"</span>] * 100
+
+<span class="c"># Apresenta o resumo com uma casa decimal.</span>
+resumo.round(1)</pre></div>
+  <p>Confira se o coeficiente de variação dos pacientes de convênio (51,7%) e o dos pacientes particulares (52,1%) são iguais aos das missões anteriores.</p>
+  <h3>Revisão final do notebook</h3>
+  <p>Antes de terminar, confira se o notebook da prática guiada funciona do início ao fim, sem depender da ordem em que as células foram executadas.</p>
+  <ol class="lista">
+    <li>Clique em Ambiente de Execução e depois em Reiniciar sessão e executar tudo</li>
+    <li>Aguarde até a última célula terminar de executar</li>
+    <li>Role o notebook e confira se nenhuma célula apresentou mensagem de erro</li>
+    <li>Salve o notebook</li>
+  </ol>
+  <label class="check"><input type="checkbox" id="ok6"> Calculei o coeficiente de variação e executei o notebook inteiro, sem erros</label>
+  <div class="proxima" id="prox6"><button class="btn" data-ir="7">Ir para a missão 7</button></div>
+</section>
+
+<!-- ============ MISSÃO 7 ============ -->
+<section class="fase" data-fase="7" hidden>
+  <span class="kicker">Missão 7 de 7</span>
+  <h2>Desafio com a base de dados do seu cliente</h2>
+  <p>Agora é a sua vez. Calcule o coeficiente de variação no notebook da base de dados do seu cliente e deixe o notebook pronto para a Entrega 4.</p>
+  <ol class="lista">
+    <li>Abra o seu notebook, envie de novo a planilha eletrônica e execute todas as células</li>
+    <li>Escolha uma coluna contínua e uma coluna qualitativa, e calcule a média, o desvio padrão e o coeficiente de variação de cada grupo de dados</li>
+    <li>Confira se o Teste Qui-Quadrado da aula anterior está no notebook</li>
+    <li>Clique em Ambiente de Execução e depois em Reiniciar sessão e executar tudo, e confira se nenhuma célula apresentou erro</li>
+    <li>Salve o notebook</li>
+  </ol>
+  <h3>Sugestões de colunas (você pode escolher outras colunas)</h3>
+  <table class="sug">
+    <tr><th>Base de Dados</th><th>Coluna Contínua</th><th>Grupos de Dados</th></tr>
+    <tr><td>Envase de Garrafas</td><td>Volume (ml)</td><td>Turno</td></tr>
+    <tr><td>Vendas no Varejo</td><td>Valor da Venda (R$)</td><td>Canal de Venda</td></tr>
+    <tr><td>Manejo da Irrigação Agrícola</td><td>Lâmina de Irrigação (mm)</td><td>Sistema de Irrigação</td></tr>
+    <tr><td>Transporte de Cargas</td><td>Tempo de Entrega (h)</td><td>Tipo de Veículo</td></tr>
+  </table>
+  <p>Este desafio completa a Entrega 4 (Teste Qui-Quadrado e coeficiente de variação na comparação de grupos de dados), com prazo até 23/12.</p>
+  <label class="check"><input type="checkbox" id="ok7"> Calculei o coeficiente de variação na base de dados do meu cliente e revisei o notebook</label>
+  <div class="proxima" id="prox7"><button class="btn" data-ir="8">Concluir a aula</button></div>
+</section>
+
+<!-- ============ CONCLUSÃO ============ -->
+<section class="fase final" data-fase="8" hidden>
+  <span class="kicker" style="justify-content:center">Missões concluídas</span>
+  <h2>Parabéns, <span id="nomefinal"></span>!</h2>
+  <p>A sua pontuação final foi</p>
+  <div class="nota" id="notafinal">0</div>
+  <p id="nivel"></p>
+  <p>Com esta aula, você concluiu as missões da unidade curricular de Estatística Aplicada. Você saiu da leitura de uma base de dados em planilha eletrônica e chegou à comparação de grupos de dados, aos testes estatísticos e às predições, que são a base para os modelos de inteligência artificial.</p>
+  <h3>Referências</h3>
+  <p class="apoio">PIMENTEL-GOMES, F. Curso de estatística experimental. 15. ed. Piracicaba: FEALQ, 2009. 451 p.</p>
+</section>
+
+</main>
+
+
+<script>
+(() => {
+  const MISSOES = 7, MAX = 700, PERG = ['q1', 'q2', 'q3', 'q4', 'q5'];
+  let estado = { nome: '', fase: 0, tent: {}, pts: {}, fim: '' };
+  try { const s = JSON.parse(localStorage.getItem('aula09') || 'null'); if (s && s.tent) estado = s; } catch (e) {}
+  const salvar = () => { try { localStorage.setItem('aula09', JSON.stringify(estado)); } catch (e) {} };
+  const total = () => Object.values(estado.pts).reduce((a, b) => a + b, 0);
+
+  // sons
+  let actx = null;
+  function som(tipo) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const notas = tipo === 'ok' ? [660, 880] : tipo === 'fim' ? [523, 659, 784, 1046] : tipo === 'clique' ? [520] : [220, 170];
+      notas.forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = tipo === 'nao' ? 'square' : 'sine'; o.frequency.value = f;
+        const t0 = actx.currentTime + i * 0.12;
+        g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(tipo === 'clique' ? 0.08 : 0.16, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);
+        o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + 0.3);
+      });
+    } catch (e) {}
+  }
+  function toast(txt) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = txt; document.body.appendChild(d); setTimeout(() => d.remove(), 1700); }
+  function pontuar(chave, valor) {
+    if (chave in estado.pts) return;
+    estado.pts[chave] = valor; salvar(); placar();
+    if (valor > 0) toast(`+${valor} pontos`);
+  }
+
+  const fases = [...document.querySelectorAll('.fase')];
+  function placar() {
+    const n = Math.min(estado.fase, MISSOES + 1);
+    document.getElementById('barra').style.width = (Math.min(n, MISSOES) / MISSOES * 100) + '%';
+    document.getElementById('contador').textContent = n === 0 ? 'Início' : n > MISSOES ? 'Concluído' : `Missão ${n} de ${MISSOES}`;
+    document.getElementById('pontos').textContent = `${total()} pontos`;
+  }
+  function liberar(n, rolar = true) {
+    estado.fase = Math.max(estado.fase, n); salvar();
+    fases.forEach(f => { if (+f.dataset.fase <= estado.fase) f.hidden = false; });
+    placar();
+    if (n === 8) concluir();
+    if (rolar) setTimeout(() => document.querySelector(`[data-fase="${n}"]`).scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  }
+  const valorTent = t => t === 1 ? 100 : t === 2 ? 50 : 20;
+
+  // início
+  const nomeIn = document.getElementById('nome');
+  nomeIn.value = estado.nome || '';
+  document.getElementById('comecar').onclick = () => {
+    const v = nomeIn.value.trim();
+    if (v.split(/\s+/).length < 2) { nomeIn.style.borderColor = 'var(--red)'; nomeIn.value = ''; nomeIn.placeholder = 'Digite o nome e o sobrenome'; som('nao'); return; }
+    estado.nome = v; som('ok'); liberar(1);
+  };
+
+  function acertou(pq, q) {
+    pq.dataset.feito = 1; const ret = pq.querySelector('.retorno'); ret.className = 'retorno ok'; ret.textContent = ret.dataset.ok;
+    estado.tent[q] = (estado.tent[q] || 0) + 1; pontuar(q, valorTent(estado.tent[q])); som('ok');
+    pq.querySelector('.proxima').classList.add('mostra');
+  }
+  function errou(pq, q) {
+    const ret = pq.querySelector('.retorno'); ret.className = 'retorno nao'; ret.textContent = ret.dataset.nao;
+    estado.tent[q] = (estado.tent[q] || 0) + 1; salvar(); som('nao');
+  }
+  // múltipla escolha
+  document.querySelectorAll('.pergunta[data-certa]').forEach(pq => {
+    const q = pq.dataset.q, certa = +pq.dataset.certa;
+    pq.querySelectorAll('.opcoes button').forEach((b, i) => b.onclick = () => {
+      if (pq.dataset.feito || b.classList.contains('errada')) return;
+      if (i === certa) { b.className = 'certa'; acertou(pq, q); } else { b.className = 'errada'; errou(pq, q); }
+    });
+  });
+  // numéricas
+  document.querySelectorAll('.pergunta[data-num]').forEach(pq => {
+    const q = pq.dataset.q, alvo = +pq.dataset.num, tol = +pq.dataset.tol, inp = pq.querySelector('input');
+    const responder = () => {
+      if (pq.dataset.feito || !inp.value.trim()) return;
+      const raw = inp.value.trim(); const v = raw.includes(',') ? parseFloat(raw.replace(/\./g, '').replace(',', '.')) : parseFloat(raw);
+      if (Math.abs(v - alvo) <= tol + 1e-9) { inp.disabled = true; acertou(pq, q); }
+      else { errou(pq, q); inp.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 300); }
+    };
+    pq.querySelector('.responder').onclick = responder;
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') responder(); });
+  });
+  // valor das perguntas acima do enunciado
+  document.querySelectorAll('.pergunta .q').forEach(q => { const s = document.createElement('span'); s.className = 'valor'; s.textContent = 'Vale até 100 pontos'; q.before(s); });
+  document.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => liberar(+b.dataset.ir)));
+
+  // missão 2 - simulador do coeficiente de variação
+  const fmt = (v, d = 1) => v.toFixed(d).replace('.', ',');
+  const sm = document.getElementById('sm'), sd = document.getElementById('sd');
+  function simular() {
+    const m = +sm.value, s = +sd.value, cv = s / m * 100;
+    document.getElementById('lm').textContent = m; document.getElementById('ld').textContent = s;
+    document.getElementById('scv').textContent = 'CV = ' + fmt(cv) + '%';
+    const c = document.getElementById('sclas');
+    c.textContent = cv <= 10 ? 'Baixo' : cv <= 20 ? 'Médio' : cv <= 30 ? 'Alto' : 'Muito alto';
+    c.className = cv > 30 ? 'pill r' : 'pill';
+  }
+  sm.oninput = sd.oninput = simular; simular();
+
+  // missões 6 e 7
+  [['ok6', 'prox6', 'm6'], ['ok7', 'prox7', 'm7']].forEach(([c, p, k]) => {
+    const cb = document.getElementById(c);
+    cb.onchange = () => { document.getElementById(p).classList.toggle('mostra', cb.checked); if (cb.checked) { som('ok'); pontuar(k, 100); } };
+  });
+
+  // conclusão
+  function hash(s) { let h = 5381; for (const ch of s) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0; return h.toString(36).toUpperCase().padStart(6, '0').slice(-6); }
+  function concluir() {
+    if (!estado.fim) { estado.fim = new Date().toLocaleString('pt-BR'); salvar(); }
+    const pts = total();
+    document.getElementById('nomefinal').textContent = estado.nome.split(/\s+/)[0];
+    document.getElementById('notafinal').textContent = `${pts} de ${MAX}`;
+    document.getElementById('nivel').textContent = pts >= 650 ? 'Excelente! Você dominou o coeficiente de variação.' : pts >= 550 ? 'Muito bem! Revise apenas as perguntas em que errou.' : pts >= 450 ? 'Bom trabalho! Vale reler as missões em que você teve dúvida.' : 'Releia as missões com calma e tire as suas dúvidas com o professor.';
+    som('fim');
+    for (let i = 0; i < 80; i++) { const d = document.createElement('div'); d.className = 'confete';
+      d.style.left = Math.random() * 100 + 'vw'; d.style.background = ['#E30613', '#1A1A1A', '#BFBFBF'][i % 3];
+      d.style.animationDuration = 2 + Math.random() * 2 + 's'; d.style.animationDelay = Math.random() * 0.8 + 's'; document.body.appendChild(d); setTimeout(() => d.remove(), 5000); }
+  }
+
+  // copiar código
+  document.querySelectorAll('.copiar').forEach(b => b.onclick = () => {
+    const t = document.createElement('textarea'); t.innerHTML = b.dataset.code;
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).catch(() => {});
+    b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar', 1500);
+  });
+
+  // restaurar progresso
+  if (estado.fase > 0) {
+    fases.forEach(f => { if (+f.dataset.fase <= estado.fase) f.hidden = false; });
+    document.querySelectorAll('.pergunta').forEach(pq => {
+      const q = pq.dataset.q; if (!(q in estado.pts)) return;
+      pq.hidden = false; pq.dataset.feito = 1; pq.querySelector('.proxima').classList.add('mostra');
+      const r = pq.querySelector('.retorno'); r.className = 'retorno ok'; r.textContent = r.dataset.ok;
+      if (pq.dataset.certa) pq.querySelectorAll('.opcoes button')[+pq.dataset.certa].className = 'certa';
+      const inp = pq.querySelector('input'); if (inp) { inp.value = pq.dataset.num.replace('.', ','); inp.disabled = true; }
+    });
+    if ('m6' in estado.pts) { document.getElementById('ok6').checked = true; document.getElementById('prox6').classList.add('mostra'); }
+    if ('m7' in estado.pts) { document.getElementById('ok7').checked = true; document.getElementById('prox7').classList.add('mostra'); }
+    if (estado.fase >= 8) concluir();
+  }
+  placar();
+})();
+</script>
+</body>
+</html>
